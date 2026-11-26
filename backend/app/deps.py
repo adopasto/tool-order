@@ -48,6 +48,7 @@ def require_login(request: Request) -> dict:
     raise HTTPException(status_code=401, detail="Vyžaduje sa prihlásenie cez Microsoft.")
 
 
+
 def require_role(*roles: str):
     def checker(request: Request, user: dict = Depends(require_login)) -> dict:
         if user["role"] == "admin" or user["role"] in roles:
