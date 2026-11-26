@@ -3,6 +3,8 @@ v routers/admin.py pod /sprava. Mirror src/routes/products.js + src/services/pro
 (cast detailPolozky/detailBalika - CRUD cast je v admin.py, mirror admin.js)."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 
@@ -92,6 +94,17 @@ async def balik(bundle_id: int):
     for k in b["komponenty"]:
         k["stav"] = stock_state(k)
     return {"b": b}
+
+
+@router.get("/foto/{filename}")
+async def foto(filename: str):
+    """Fotka polozky z data/uploads/items - nahrava sa cez /sprava/polozka/{id}/foto
+    (admin.py), ale cita ju kazdy prihlaseny (katalog, karta produktu, Mini).
+    Path(filename).name zabranuje ceste mimo UPLOAD_DIR (napr. ../../)."""
+    subor = config.UPLOAD_DIR / Path(filename).name
+    if not subor.is_file():
+        raise HTTPException(status_code=404, detail="Fotka sa nenašla.")
+    return FileResponse(subor)
 
 
 @router.get("/ponuka/{quote_id}/priloha")
